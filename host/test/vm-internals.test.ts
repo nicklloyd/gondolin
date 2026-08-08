@@ -380,6 +380,65 @@ test("vm internals: rootfs size refuses symlink to base image", () => {
   }
 });
 
+test("vm internals: session IPC can be disabled without changing VM startup", async () => {
+  const { vm, cleanup } = makeVm({
+    autoStart: false,
+    sessionIpc: false,
+    vfs: null,
+  });
+
+  let ensureSessionIpcCalls = 0;
+  (vm as any).server = {
+    start: async () => {},
+    close: async () => {},
+  };
+  (vm as any).ensureVmmAvailable = () => {};
+  (vm as any).ensureConnection = async () => {};
+  (vm as any).ensureRunning = async () => {};
+  (vm as any).ensureRootfsResized = async () => {};
+  (vm as any).ensureVfsReady = async () => {};
+  (vm as any).ensureSessionIpc = async () => {
+    ensureSessionIpcCalls += 1;
+  };
+
+  try {
+    await vm.start();
+    assert.equal(ensureSessionIpcCalls, 0);
+  } finally {
+    await vm.close();
+    cleanup();
+  }
+});
+
+test("vm internals: session IPC remains enabled by default", async () => {
+  const { vm, cleanup } = makeVm({
+    autoStart: false,
+    vfs: null,
+  });
+
+  let ensureSessionIpcCalls = 0;
+  (vm as any).server = {
+    start: async () => {},
+    close: async () => {},
+  };
+  (vm as any).ensureVmmAvailable = () => {};
+  (vm as any).ensureConnection = async () => {};
+  (vm as any).ensureRunning = async () => {};
+  (vm as any).ensureRootfsResized = async () => {};
+  (vm as any).ensureVfsReady = async () => {};
+  (vm as any).ensureSessionIpc = async () => {
+    ensureSessionIpcCalls += 1;
+  };
+
+  try {
+    await vm.start();
+    assert.equal(ensureSessionIpcCalls, 1);
+  } finally {
+    await vm.close();
+    cleanup();
+  }
+});
+
 test("vm internals: start timeout rejects stalled guest readiness", async () => {
   const { vm, cleanup } = makeVm({
     autoStart: false,

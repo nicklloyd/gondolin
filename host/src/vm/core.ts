@@ -233,6 +233,7 @@ export class VM {
   private readonly autoStart: boolean;
   private readonly startTimeoutMs: number;
   private readonly sessionLabel: string | undefined;
+  private readonly sessionIpcEnabled: boolean;
   private server: SandboxServer | null;
   private readonly resolvedSandboxOptions: ResolvedSandboxServerOptions;
   private rootDisk: RootDiskState | null = null;
@@ -359,6 +360,7 @@ export class VM {
     this.autoStart = options.autoStart ?? true;
     this.startTimeoutMs = normalizeStartTimeoutMs(options.startTimeoutMs);
     this.sessionLabel = options.sessionLabel ?? process.argv.join(" ");
+    this.sessionIpcEnabled = options.sessionIpc ?? true;
     const rootfsSizeBytes =
       options.rootfs?.size === undefined
         ? null
@@ -1217,7 +1219,9 @@ fi
         await this.ensureVfsReady();
 
         this.ensureStartupGeneration(startupGeneration);
-        await this.ensureSessionIpc(startupGeneration);
+        if (this.sessionIpcEnabled) {
+          await this.ensureSessionIpc(startupGeneration);
+        }
 
         this.ensureStartupGeneration(startupGeneration);
       },

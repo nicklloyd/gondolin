@@ -61,6 +61,8 @@ export type VMOptions = {
   startTimeoutMs?: number;
   /** session label for `gondolin list` */
   sessionLabel?: string;
+  /** whether to expose list/attach/snapshot session IPC (default: true) */
+  sessionIpc?: boolean;
 
   /** debug log callback */
   debugLog?: DebugLogFn | null;
